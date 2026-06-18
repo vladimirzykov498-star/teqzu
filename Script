@@ -1,0 +1,829 @@
+--[[
+    ESP Universal - With Speed Boost System
+    Developer: @teqzu
+]]
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local LocalPlayer = Players.LocalPlayer
+
+-- Create GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "ESP_Universal"
+screenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+-- Main Menu Frame
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 300, 0, 500)
+mainFrame.Position = UDim2.new(0.5, -150, 0.5, -250)
+mainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
+mainFrame.BackgroundTransparency = 0.05
+mainFrame.BorderSizePixel = 0
+mainFrame.ClipsDescendants = true
+mainFrame.Active = true
+mainFrame.Draggable = true
+mainFrame.Parent = screenGui
+
+local mainCorner = Instance.new("UICorner")
+mainCorner.CornerRadius = UDim.new(0, 15)
+mainCorner.Parent = mainFrame
+
+-- Title Bar
+local titleBar = Instance.new("Frame")
+titleBar.Size = UDim2.new(1, 0, 0, 45)
+titleBar.BackgroundColor3 = Color3.fromRGB(40, 40, 55)
+titleBar.BackgroundTransparency = 0.2
+titleBar.BorderSizePixel = 0
+titleBar.Parent = mainFrame
+
+local titleCorner = Instance.new("UICorner")
+titleCorner.CornerRadius = UDim.new(0, 15)
+titleCorner.Parent = titleBar
+
+local titleText = Instance.new("TextLabel")
+titleText.Size = UDim2.new(0.6, 0, 1, 0)
+titleText.Position = UDim2.new(0.05, 0, 0, 0)
+titleText.BackgroundTransparency = 1
+titleText.Text = "ESP Universal"
+titleText.TextColor3 = Color3.fromRGB(255, 255, 255)
+titleText.TextScaled = true
+titleText.Font = Enum.Font.GothamBold
+titleText.TextXAlignment = Enum.TextXAlignment.Left
+titleText.Parent = titleBar
+
+-- Minimize Button
+local minimizeBtn = Instance.new("TextButton")
+minimizeBtn.Size = UDim2.new(0, 35, 0, 35)
+minimizeBtn.Position = UDim2.new(0.82, 0, 0.5, -17.5)
+minimizeBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 75)
+minimizeBtn.Text = "−"
+minimizeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+minimizeBtn.TextScaled = true
+minimizeBtn.Font = Enum.Font.GothamBold
+minimizeBtn.BorderSizePixel = 0
+minimizeBtn.Parent = titleBar
+
+local minCorner = Instance.new("UICorner")
+minCorner.CornerRadius = UDim.new(0, 8)
+minCorner.Parent = minimizeBtn
+
+-- Close Button
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0, 35, 0, 35)
+closeBtn.Position = UDim2.new(0.92, 0, 0.5, -17.5)
+closeBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 75)
+closeBtn.Text = "✕"
+closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeBtn.TextScaled = true
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.BorderSizePixel = 0
+closeBtn.Parent = titleBar
+
+local closeCorner = Instance.new("UICorner")
+closeCorner.CornerRadius = UDim.new(0, 8)
+closeCorner.Parent = closeBtn
+
+-- Content
+local content = Instance.new("ScrollingFrame")
+content.Size = UDim2.new(1, -20, 1, -55)
+content.Position = UDim2.new(0, 10, 0, 50)
+content.BackgroundTransparency = 1
+content.BorderSizePixel = 0
+content.CanvasSize = UDim2.new(0, 0, 0, 700)
+content.ScrollBarThickness = 4
+content.Parent = mainFrame
+
+-- Developer Label
+local devLabel = Instance.new("TextLabel")
+devLabel.Size = UDim2.new(1, 0, 0, 25)
+devLabel.Position = UDim2.new(0, 0, 0, 0)
+devLabel.BackgroundTransparency = 1
+devLabel.Text = "👑 Developer: @teqzu"
+devLabel.TextColor3 = Color3.fromRGB(150, 150, 180)
+devLabel.TextScaled = true
+devLabel.Font = Enum.Font.GothamMedium
+devLabel.TextXAlignment = Enum.TextXAlignment.Center
+devLabel.Parent = content
+
+-- Separator
+local line1 = Instance.new("Frame")
+line1.Size = UDim2.new(1, 0, 0, 2)
+line1.Position = UDim2.new(0, 0, 0, 30)
+line1.BackgroundColor3 = Color3.fromRGB(60, 60, 80)
+line1.BorderSizePixel = 0
+line1.Parent = content
+
+-- ESP Master Toggle
+local masterBtn = Instance.new("TextButton")
+masterBtn.Size = UDim2.new(1, 0, 0, 40)
+masterBtn.Position = UDim2.new(0, 0, 0, 38)
+masterBtn.BackgroundColor3 = Color3.fromRGB(70, 130, 200)
+masterBtn.Text = "🎯 ESP: ON"
+masterBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+masterBtn.TextScaled = true
+masterBtn.Font = Enum.Font.GothamBold
+masterBtn.BorderSizePixel = 0
+masterBtn.Parent = content
+
+local masterCorner = Instance.new("UICorner")
+masterCorner.CornerRadius = UDim.new(0, 10)
+masterCorner.Parent = masterBtn
+
+local masterESP = true
+
+-- Create Toggle Function
+local function createToggle(text, yPos, default)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, 0, 0, 35)
+    btn.Position = UDim2.new(0, 0, 0, yPos)
+    btn.BackgroundColor3 = default and Color3.fromRGB(70, 130, 200) or Color3.fromRGB(50, 50, 65)
+    btn.Text = text .. (default and " [ON]" or " [OFF]")
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.TextScaled = true
+    btn.Font = Enum.Font.GothamMedium
+    btn.BorderSizePixel = 0
+    btn.Parent = content
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 8)
+    corner.Parent = btn
+    
+    local state = default
+    btn.MouseButton1Click:Connect(function()
+        state = not state
+        btn.BackgroundColor3 = state and Color3.fromRGB(70, 130, 200) or Color3.fromRGB(50, 50, 65)
+        btn.Text = text .. (state and " [ON]" or " [OFF]")
+        updateESP()
+    end)
+    
+    return btn, function() return state end
+end
+
+-- Toggles
+local outlineBtn, getOutline = createToggle("📦 3D Outline", 84, true)
+local linesBtn, getLines = createToggle("〰️ Lines", 124, true)
+local boxBtn, getBox = createToggle("⬜ Box", 164, true)
+local healthBtn, getHealth = createToggle("❤️ Health Bar", 204, true)
+
+-- ===== SPEED BOOST SYSTEM =====
+local speedBoostActive = false
+local speedTween = nil
+local currentSpeed = 16
+local targetSpeed = 16
+local speedConnection = nil
+
+-- Speed Boost Button
+local speedBoostBtn = Instance.new("TextButton")
+speedBoostBtn.Size = UDim2.new(1, 0, 0, 40)
+speedBoostBtn.Position = UDim2.new(0, 0, 0, 244)
+speedBoostBtn.BackgroundColor3 = Color3.fromRGB(200, 100, 50)
+speedBoostBtn.Text = "⚡ Speed Boost: OFF"
+speedBoostBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+speedBoostBtn.TextScaled = true
+speedBoostBtn.Font = Enum.Font.GothamBold
+speedBoostBtn.BorderSizePixel = 0
+speedBoostBtn.Parent = content
+
+local speedBoostCorner = Instance.new("UICorner")
+speedBoostCorner.CornerRadius = UDim.new(0, 10)
+speedBoostCorner.Parent = speedBoostBtn
+
+-- Speed Display
+local speedDisplay = Instance.new("TextLabel")
+speedDisplay.Size = UDim2.new(1, 0, 0, 25)
+speedDisplay.Position = UDim2.new(0, 0, 0, 289)
+speedDisplay.BackgroundTransparency = 1
+speedDisplay.Text = "🚀 Current Speed: 16"
+speedDisplay.TextColor3 = Color3.fromRGB(200, 200, 220)
+speedDisplay.TextScaled = true
+speedDisplay.Font = Enum.Font.GothamMedium
+speedDisplay.TextXAlignment = Enum.TextXAlignment.Center
+speedDisplay.Parent = content
+
+-- Speed Boost Function
+local function applySpeedBoost()
+    local char = LocalPlayer.Character
+    if not char then return end
+    
+    local humanoid = char:FindFirstChild("Humanoid")
+    if not humanoid then return end
+    
+    -- Reset any existing tween
+    if speedTween then
+        speedTween:Cancel()
+        speedTween = nil
+    end
+    
+    if speedConnection then
+        speedConnection:Disconnect()
+        speedConnection = nil
+    end
+    
+    if not speedBoostActive then
+        -- Speed Boost ON - gradually increase speed
+        currentSpeed = 16
+        targetSpeed = 80
+        
+        speedBoostBtn.Text = "⚡ Speed Boost: ON"
+        speedBoostBtn.BackgroundColor3 = Color3.fromRGB(70, 200, 70)
+        
+        -- Gradual speed increase using RunService
+        speedConnection = RunService.RenderStepped:Connect(function()
+            if not LocalPlayer.Character then
+                speedConnection:Disconnect()
+                return
+            end
+            
+            local hum = LocalPlayer.Character:FindFirstChild("Humanoid")
+            if not hum then return end
+            
+            if currentSpeed < targetSpeed then
+                currentSpeed = math.min(currentSpeed + 0.8, targetSpeed)
+                hum.WalkSpeed = currentSpeed
+                speedDisplay.Text = "🚀 Current Speed: " .. math.floor(currentSpeed)
+            end
+        end)
+    else
+        -- Speed Boost OFF - gradually decrease speed
+        targetSpeed = 16
+        
+        speedBoostBtn.Text = "⚡ Speed Boost: OFF"
+        speedBoostBtn.BackgroundColor3 = Color3.fromRGB(200, 100, 50)
+        
+        speedConnection = RunService.RenderStepped:Connect(function()
+            if not LocalPlayer.Character then
+                speedConnection:Disconnect()
+                return
+            end
+            
+            local hum = LocalPlayer.Character:FindFirstChild("Humanoid")
+            if not hum then return end
+            
+            if currentSpeed > targetSpeed then
+                currentSpeed = math.max(currentSpeed - 0.8, targetSpeed)
+                hum.WalkSpeed = currentSpeed
+                speedDisplay.Text = "🚀 Current Speed: " .. math.floor(currentSpeed)
+            else
+                if speedConnection then
+                    speedConnection:Disconnect()
+                    speedConnection = nil
+                end
+            end
+        end)
+    end
+end
+
+-- Speed Boost Toggle
+speedBoostBtn.MouseButton1Click:Connect(function()
+    speedBoostActive = not speedBoostActive
+    applySpeedBoost()
+end)
+
+-- Also stop speed boost when character dies
+LocalPlayer.CharacterAdded:Connect(function()
+    if speedBoostActive then
+        -- Restart speed boost on respawn
+        applySpeedBoost()
+    end
+end)
+
+-- Separator 2
+local line2 = Instance.new("Frame")
+line2.Size = UDim2.new(1, 0, 0, 2)
+line2.Position = UDim2.new(0, 0, 0, 319)
+line2.BackgroundColor3 = Color3.fromRGB(60, 60, 80)
+line2.BorderSizePixel = 0
+line2.Parent = content
+
+-- Style
+local styleBtn = Instance.new("TextButton")
+styleBtn.Size = UDim2.new(1, 0, 0, 35)
+styleBtn.Position = UDim2.new(0, 0, 0, 327)
+styleBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 65)
+styleBtn.Text = "🎨 Style: Box"
+styleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+styleBtn.TextScaled = true
+styleBtn.Font = Enum.Font.GothamMedium
+styleBtn.BorderSizePixel = 0
+styleBtn.Parent = content
+
+local styleCorner = Instance.new("UICorner")
+styleCorner.CornerRadius = UDim.new(0, 8)
+styleCorner.Parent = styleBtn
+
+local styles = {"Box", "Circle", "Glow"}
+local styleIndex = 1
+local currentStyle = "Box"
+
+styleBtn.MouseButton1Click:Connect(function()
+    styleIndex = styleIndex % #styles + 1
+    currentStyle = styles[styleIndex]
+    styleBtn.Text = "🎨 Style: " .. currentStyle
+    updateESP()
+end)
+
+-- Color Picker
+local colorBtn = Instance.new("TextButton")
+colorBtn.Size = UDim2.new(1, 0, 0, 35)
+colorBtn.Position = UDim2.new(0, 0, 0, 367)
+colorBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+colorBtn.Text = "🎨 Color: Red"
+colorBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+colorBtn.TextScaled = true
+colorBtn.Font = Enum.Font.GothamMedium
+colorBtn.BorderSizePixel = 0
+colorBtn.Parent = content
+
+local colorCorner = Instance.new("UICorner")
+colorCorner.CornerRadius = UDim.new(0, 8)
+colorCorner.Parent = colorBtn
+
+local colors = {
+    {Color3.fromRGB(200, 50, 50), "Red"},
+    {Color3.fromRGB(50, 200, 50), "Green"},
+    {Color3.fromRGB(50, 150, 255), "Blue"},
+    {Color3.fromRGB(255, 200, 50), "Yellow"},
+    {Color3.fromRGB(200, 50, 200), "Purple"},
+    {Color3.fromRGB(255, 100, 100), "Pink"},
+    {Color3.fromRGB(100, 255, 100), "Lime"},
+    {Color3.fromRGB(100, 200, 255), "Cyan"},
+    {Color3.fromRGB(255, 150, 50), "Orange"},
+    {Color3.fromRGB(255, 255, 255), "White"}
+}
+local colorIndex = 1
+local currentColor = colors[colorIndex][1]
+
+colorBtn.MouseButton1Click:Connect(function()
+    colorIndex = colorIndex % #colors + 1
+    currentColor = colors[colorIndex][1]
+    colorBtn.BackgroundColor3 = currentColor
+    colorBtn.Text = "🎨 Color: " .. colors[colorIndex][2]
+    updateESP()
+end)
+
+-- Player Count
+local playerCount = Instance.new("TextLabel")
+playerCount.Size = UDim2.new(1, 0, 0, 25)
+playerCount.Position = UDim2.new(0, 0, 0, 407)
+playerCount.BackgroundTransparency = 1
+playerCount.Text = "👥 Players: 0"
+playerCount.TextColor3 = Color3.fromRGB(150, 150, 180)
+playerCount.TextScaled = true
+playerCount.Font = Enum.Font.GothamMedium
+playerCount.TextXAlignment = Enum.TextXAlignment.Center
+playerCount.Parent = content
+
+-- Separator 3
+local line3 = Instance.new("Frame")
+line3.Size = UDim2.new(1, 0, 0, 2)
+line3.Position = UDim2.new(0, 0, 0, 437)
+line3.BackgroundColor3 = Color3.fromRGB(60, 60, 80)
+line3.BorderSizePixel = 0
+line3.Parent = content
+
+-- Telegram Link 1
+local telegramLabel1 = Instance.new("TextLabel")
+telegramLabel1.Size = UDim2.new(1, 0, 0, 25)
+telegramLabel1.Position = UDim2.new(0, 0, 0, 445)
+telegramLabel1.BackgroundTransparency = 1
+telegramLabel1.Text = "📱 Telegram: @teqzu"
+telegramLabel1.TextColor3 = Color3.fromRGB(100, 180, 255)
+telegramLabel1.TextScaled = true
+telegramLabel1.Font = Enum.Font.GothamMedium
+telegramLabel1.TextXAlignment = Enum.TextXAlignment.Center
+telegramLabel1.Parent = content
+
+-- Telegram Link 2
+local telegramLabel2 = Instance.new("TextLabel")
+telegramLabel2.Size = UDim2.new(1, 0, 0, 25)
+telegramLabel2.Position = UDim2.new(0, 0, 0, 475)
+telegramLabel2.BackgroundTransparency = 1
+telegramLabel2.Text = "📱 TGK: @teqzu_script"
+telegramLabel2.TextColor3 = Color3.fromRGB(100, 200, 150)
+telegramLabel2.TextScaled = true
+telegramLabel2.Font = Enum.Font.GothamMedium
+telegramLabel2.TextXAlignment = Enum.TextXAlignment.Center
+telegramLabel2.Parent = content
+
+-- Master ESP Toggle Function
+masterBtn.MouseButton1Click:Connect(function()
+    masterESP = not masterESP
+    masterBtn.BackgroundColor3 = masterESP and Color3.fromRGB(70, 130, 200) or Color3.fromRGB(50, 50, 65)
+    masterBtn.Text = masterESP and "🎯 ESP: ON" or "🎯 ESP: OFF"
+    updateESP()
+end)
+
+-- Minimize Function
+local minimized = false
+local isAnimating = false
+
+minimizeBtn.MouseButton1Click:Connect(function()
+    if isAnimating then return end
+    isAnimating = true
+    
+    minimized = not minimized
+    local targetSize = minimized and UDim2.new(0, 300, 0, 45) or UDim2.new(0, 300, 0, 500)
+    minimizeBtn.Text = minimized and "➕" or "−"
+    
+    local tween = TweenService:Create(mainFrame, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+        Size = targetSize
+    })
+    
+    tween:Play()
+    tween.Completed:Connect(function()
+        isAnimating = false
+        content.Visible = not minimized
+    end)
+end)
+
+-- Close Function
+closeBtn.MouseButton1Click:Connect(function()
+    clearESP()
+    if speedConnection then speedConnection:Disconnect() end
+    if speedTween then speedTween:Cancel() end
+    screenGui:Destroy()
+end)
+
+-- ===== OPTIMIZED ESP LOGIC =====
+local espObjects = {}
+local lineConnections = {}
+local updateConnections = {}
+
+local function clearESP()
+    for _, v in pairs(espObjects) do
+        pcall(function() v:Destroy() end)
+    end
+    espObjects = {}
+    
+    for _, conn in pairs(lineConnections) do
+        pcall(function() conn:Disconnect() end)
+    end
+    lineConnections = {}
+    
+    for _, conn in pairs(updateConnections) do
+        pcall(function() conn:Disconnect() end)
+    end
+    updateConnections = {}
+end
+
+local function updatePlayerCount()
+    local count = 0
+    local total = #Players:GetPlayers()
+    for _, player in pairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+            count = count + 1
+        end
+    end
+    playerCount.Text = "👥 Players: " .. count .. " / " .. total
+end
+
+local function createESP()
+    clearESP()
+    
+    if not masterESP then
+        updatePlayerCount()
+        return
+    end
+    
+    local color = currentColor
+    local outlineEnabled = getOutline()
+    local linesEnabled = getLines()
+    local boxEnabled = getBox()
+    local healthEnabled = getHealth()
+    
+    for _, player in pairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer and player.Character then
+            local char = player.Character
+            local root = char:FindFirstChild("HumanoidRootPart")
+            
+            if root then
+                local partList = {}
+                
+                -- Outline
+                if outlineEnabled then
+                    local size = root.Size
+                    local positions = {
+                        Vector3.new(-size.X/2, -size.Y/2, -size.Z/2),
+                        Vector3.new(size.X/2, -size.Y/2, -size.Z/2),
+                        Vector3.new(size.X/2, -size.Y/2, size.Z/2),
+                        Vector3.new(-size.X/2, -size.Y/2, size.Z/2),
+                        Vector3.new(-size.X/2, size.Y/2, -size.Z/2),
+                        Vector3.new(size.X/2, size.Y/2, -size.Z/2),
+                        Vector3.new(size.X/2, size.Y/2, size.Z/2),
+                        Vector3.new(-size.X/2, size.Y/2, size.Z/2)
+                    }
+                    
+                    local edges = {
+                        {1,2}, {2,3}, {3,4}, {4,1},
+                        {5,6}, {6,7}, {7,8}, {8,5},
+                        {1,5}, {2,6}, {3,7}, {4,8}
+                    }
+                    
+                    local group = Instance.new("Model")
+                    group.Name = "ESP_Outline"
+                    
+                    for _, edge in pairs(edges) do
+                        local p1 = positions[edge[1]]
+                        local p2 = positions[edge[2]]
+                        local mid = (p1 + p2) / 2
+                        local dist = (p1 - p2).Magnitude
+                        
+                        if dist > 0.1 then
+                            local part = Instance.new("Part")
+                            part.Size = Vector3.new(0.05, 0.05, dist)
+                            part.Position = root.Position + mid
+                            part.Anchored = true
+                            part.CanCollide = false
+                            part.Material = Enum.Material.Neon
+                            part.Color = color
+                            part.Transparency = 0.3
+                            part.CFrame = CFrame.lookAt(root.Position + mid, root.Position + p2) * CFrame.new(0, 0, -dist/2)
+                            part.Parent = group
+                            
+                            table.insert(partList, {
+                                part = part,
+                                offset = mid,
+                                cf = p2
+                            })
+                        end
+                    end
+                    
+                    group.Parent = workspace
+                    table.insert(espObjects, group)
+                end
+                
+                -- Box
+                if boxEnabled then
+                    local size = root.Size
+                    local positions = {
+                        Vector3.new(-size.X/2, -size.Y/2, -size.Z/2),
+                        Vector3.new(size.X/2, -size.Y/2, -size.Z/2),
+                        Vector3.new(size.X/2, -size.Y/2, size.Z/2),
+                        Vector3.new(-size.X/2, -size.Y/2, size.Z/2),
+                        Vector3.new(-size.X/2, size.Y/2, -size.Z/2),
+                        Vector3.new(size.X/2, size.Y/2, -size.Z/2),
+                        Vector3.new(size.X/2, size.Y/2, size.Z/2),
+                        Vector3.new(-size.X/2, size.Y/2, size.Z/2)
+                    }
+                    
+                    local edges = {
+                        {1,2}, {2,3}, {3,4}, {4,1},
+                        {5,6}, {6,7}, {7,8}, {8,5},
+                        {1,5}, {2,6}, {3,7}, {4,8}
+                    }
+                    
+                    local group = Instance.new("Model")
+                    group.Name = "ESP_Box"
+                    
+                    for _, edge in pairs(edges) do
+                        local p1 = positions[edge[1]]
+                        local p2 = positions[edge[2]]
+                        local mid = (p1 + p2) / 2
+                        local dist = (p1 - p2).Magnitude
+                        
+                        if dist > 0.1 then
+                            local part = Instance.new("Part")
+                            part.Size = Vector3.new(0.08, 0.08, dist)
+                            part.Position = root.Position + mid
+                            part.Anchored = true
+                            part.CanCollide = false
+                            part.Material = Enum.Material.Neon
+                            part.Color = color
+                            part.Transparency = 0.4
+                            part.CFrame = CFrame.lookAt(root.Position + mid, root.Position + p2) * CFrame.new(0, 0, -dist/2)
+                            part.Parent = group
+                            
+                            table.insert(partList, {
+                                part = part,
+                                offset = mid,
+                                cf = p2
+                            })
+                        end
+                    end
+                    
+                    group.Parent = workspace
+                    table.insert(espObjects, group)
+                end
+                
+                -- Update connection for this player
+                if #partList > 0 then
+                    local conn
+                    local frameSkip = 0
+                    conn = RunService.RenderStepped:Connect(function()
+                        frameSkip = frameSkip + 1
+                        if frameSkip % 2 == 0 then return end
+                        
+                        if not root or not root.Parent then
+                            conn:Disconnect()
+                            return
+                        end
+                        
+                        local rootPos = root.Position
+                        for _, data in pairs(partList) do
+                            local part = data.part
+                            if part and part.Parent then
+                                local offset = data.offset
+                                local cf = data.cf
+                                part.Position = rootPos + offset
+                                part.CFrame = CFrame.lookAt(rootPos + offset, rootPos + cf) * CFrame.new(0, 0, -part.Size.Z/2)
+                            end
+                        end
+                    end)
+                    
+                    table.insert(updateConnections, conn)
+                end
+                
+                -- Health Bar
+                if healthEnabled and player.Character:FindFirstChild("Humanoid") then
+                    local humanoid = player.Character.Humanoid
+                    local group = Instance.new("Model")
+                    group.Name = "ESP_Health"
+                    
+                    local bg = Instance.new("Part")
+                    bg.Size = Vector3.new(2, 0.2, 0.1)
+                    bg.Position = root.Position + Vector3.new(0, root.Size.Y/2 + 1.5, 0)
+                    bg.Anchored = true
+                    bg.CanCollide = false
+                    bg.Material = Enum.Material.Neon
+                    bg.Color = Color3.fromRGB(50, 50, 50)
+                    bg.Transparency = 0.5
+                    bg.Parent = group
+                    
+                    local fill = Instance.new("Part")
+                    fill.Size = Vector3.new(1.8, 0.15, 0.05)
+                    fill.Position = root.Position + Vector3.new(0, root.Size.Y/2 + 1.5, 0)
+                    fill.Anchored = true
+                    fill.CanCollide = false
+                    fill.Material = Enum.Material.Neon
+                    fill.Color = Color3.fromRGB(0, 255, 0)
+                    fill.Transparency = 0.3
+                    fill.Parent = group
+                    
+                    local healthUpdateSkip = 0
+                    local conn
+                    conn = RunService.RenderStepped:Connect(function()
+                        healthUpdateSkip = healthUpdateSkip + 1
+                        if healthUpdateSkip % 2 == 0 then return end
+                        
+                        if not fill.Parent or not bg.Parent then
+                            conn:Disconnect()
+                            return
+                        end
+                        
+                        if not root or not root.Parent then
+                            fill.Transparency = 1
+                            bg.Transparency = 1
+                            return
+                        end
+                        
+                        if not player.Character or not player.Character:FindFirstChild("Humanoid") then
+                            fill.Transparency = 1
+                            bg.Transparency = 1
+                            return
+                        end
+                        
+                        local h = player.Character.Humanoid
+                        local health = h.Health
+                        local maxHealth = h.MaxHealth
+                        
+                        if health > 0 and maxHealth > 0 then
+                            local percent = math.max(0, health / maxHealth)
+                            local pos = root.Position + Vector3.new(0, root.Size.Y/2 + 1.5, 0)
+                            fill.Position = pos
+                            bg.Position = pos
+                            fill.Size = Vector3.new(1.8 * percent, 0.15, 0.05)
+                            
+                            if percent > 0.6 then
+                                fill.Color = Color3.fromRGB(0, 255, 0)
+                            elseif percent > 0.3 then
+                                fill.Color = Color3.fromRGB(255, 255, 0)
+                            else
+                                fill.Color = Color3.fromRGB(255, 0, 0)
+                            end
+                            
+                            fill.Transparency = 0.3
+                            bg.Transparency = 0.5
+                        else
+                            fill.Transparency = 1
+                            bg.Transparency = 1
+                        end
+                    end)
+                    
+                    group.Parent = workspace
+                    table.insert(espObjects, group)
+                    table.insert(lineConnections, conn)
+                end
+                
+                -- Lines
+                if linesEnabled then
+                    local line = Instance.new("Part")
+                    line.Size = Vector3.new(0.15, 0.15, 0.15)
+                    line.Anchored = true
+                    line.CanCollide = false
+                    line.Material = Enum.Material.Neon
+                    line.Color = color
+                    line.Transparency = 0.5
+                    line.Parent = workspace
+                    
+                    local lineSkip = 0
+                    local conn
+                    conn = RunService.RenderStepped:Connect(function()
+                        lineSkip = lineSkip + 1
+                        if lineSkip % 2 == 0 then return end
+                        
+                        if not line.Parent then
+                            conn:Disconnect()
+                            return
+                        end
+                        
+                        local localChar = LocalPlayer.Character
+                        if not localChar then
+                            line.Transparency = 1
+                            return
+                        end
+                        
+                        local localRoot = localChar:FindFirstChild("HumanoidRootPart")
+                        if not localRoot then
+                            line.Transparency = 1
+                            return
+                        end
+                        
+                        if not root or not root.Parent then
+                            conn:Disconnect()
+                            line:Destroy()
+                            return
+                        end
+                        
+                        local origin = localRoot.Position
+                        local target = root.Position
+                        local mid = (origin + target) / 2
+                        local distance = (origin - target).Magnitude
+                        
+                        if distance > 0.1 and distance < 500 then
+                            line.Position = mid
+                            line.Size = Vector3.new(0.15, 0.15, distance)
+                            line.CFrame = CFrame.lookAt(mid, target) * CFrame.new(0, 0, -distance/2)
+                            line.Transparency = 0.5
+                            line.Color = color
+                        else
+                            line.Transparency = 1
+                        end
+                    end)
+                    
+                    table.insert(espObjects, line)
+                    table.insert(lineConnections, conn)
+                end
+            end
+        end
+    end
+    
+    updatePlayerCount()
+end
+
+local function updateESP()
+    createESP()
+end
+
+-- Initial Setup
+wait(1)
+updateESP()
+
+-- Events
+local updateDelay = 0.5
+Players.PlayerAdded:Connect(function() 
+    task.wait(updateDelay) 
+    updateESP() 
+end)
+
+Players.PlayerRemoving:Connect(function() 
+    task.wait(updateDelay) 
+    updateESP() 
+end)
+
+for _, player in pairs(Players:GetPlayers()) do
+    if player ~= LocalPlayer then
+        player.CharacterAdded:Connect(function() 
+            task.wait(updateDelay) 
+            updateESP() 
+        end)
+    end
+end
+
+-- Keep updating
+while task.wait(2) do
+    if screenGui.Parent then
+        updateESP()
+    else
+        break
+    end
+end
+
+-- Cleanup
+screenGui.AncestryChanged:Connect(function()
+    if not screenGui.Parent then
+        clearESP()
+        if speedConnection then speedConnection:Disconnect() end
+        if speedTween then speedTween:Cancel() end
+    end
+end)
